@@ -90,6 +90,21 @@ const distribution = new cloudfront.Distribution(webStack, "WebDistribution", {
   defaultRootObject: "index.html",
 });
 
+// Kept when the stack is deleted, like a real app's uploads, so that moving prod
+// to another AWS account has files to copy.
+if (environmentName === "prod") {
+  const uploadsBucket = new s3.Bucket(webStack, "UploadsBucket", {
+    blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
+    bucketName: `${stackPrefix}-uploads-${account}`,
+    encryption: s3.BucketEncryption.S3_MANAGED,
+    enforceSSL: true,
+    removalPolicy: cdk.RemovalPolicy.RETAIN,
+  });
+  new cdk.CfnOutput(webStack, "UploadsBucketName", {
+    value: uploadsBucket.bucketName,
+  });
+}
+
 const runtimeConfig = new cr.AwsCustomResource(webStack, "RuntimeConfig", {
   onCreate: {
     action: "putObject",
