@@ -54,7 +54,6 @@
     "prod": {
       "isProduction": true,
       "target": {
-        "accountId": "917680434404",
         "permissionTemplates": [
           "cdk_infra"
         ]
