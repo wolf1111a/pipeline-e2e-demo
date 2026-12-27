@@ -140,6 +140,8 @@ const runtimeConfig = new cr.AwsCustomResource(webStack, "RuntimeConfig", {
 });
 runtimeConfig.node.addDependency(webBucket);
 
+// Add the allow-deploy parameter by hand in every AWS account before its first
+// deploy. Without it this fails and the web stack rolls back.
 const deployGate = new cr.AwsCustomResource(webStack, "DeployGate", {
   onCreate: {
     action: "getParameter",
