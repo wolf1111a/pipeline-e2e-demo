@@ -93,6 +93,8 @@ const distribution = new cloudfront.Distribution(webStack, "WebDistribution", {
 // Kept when the stack is deleted, like a real app's uploads, so that moving prod
 // to another AWS account has files to copy.
 // Beta has no such bucket, because only prod moves in this test.
+// A failed first deploy also keeps it. Delete the empty bucket before the retry,
+// because its name is then already taken.
 if (environmentName === "prod") {
   const uploadsBucket = new s3.Bucket(webStack, "UploadsBucket", {
     blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
