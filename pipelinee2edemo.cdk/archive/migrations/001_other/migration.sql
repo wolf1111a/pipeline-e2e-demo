@@ -1,3 +1,0 @@
-BEGIN;
-CREATE TABLE "Other" ("id" INTEGER);
-COMMIT;

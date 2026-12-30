@@ -6,12 +6,6 @@
     "packageCommand": "node e2e-package.cjs && npm ci"
   },
   "deployment": {
-    "migrate": {
-      "command": "npm run migrate:deploy",
-      "requiredSecrets": [
-        "DATABASE_URL"
-      ]
-    },
     "deploy": {
       "kind": "cdk-node",
       "appPath": ".",
