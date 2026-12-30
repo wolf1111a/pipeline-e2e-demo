@@ -16,7 +16,10 @@
       }
     },
     "seed": {
-      "command": "test -s cdk.json"
+      "command": "npm run migrate:deploy",
+      "requiredSecrets": [
+        "DATABASE_URL"
+      ]
     },
     "verify": {
       "command": "test -s cdk.json"
