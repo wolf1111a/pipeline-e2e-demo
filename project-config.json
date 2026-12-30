@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "2026-standalone-stage-v5",
+  "schemaVersion": "2026-standalone-stage-v3",
   "projectKey": "pipeline-e2e-demo",
   "displayName": "Pipeline Platform Standalone E2E",
   "source": {
@@ -10,7 +10,8 @@
     "region": "us-east-1"
   },
   "sharedConfig": {
-    "secretArn": "arn:aws:secretsmanager:us-east-1:516703876684:secret:pipeline/global/config-yaIEtx"
+    "secretArn": "arn:aws:secretsmanager:us-east-1:516703876684:secret:pipeline-platform-e2e/config",
+    "projectPath": "pipeline-e2e-demo"
   },
   "environmentOrder": [
     "beta",
@@ -26,7 +27,7 @@
       },
       "deployment": {
         "requiresApproval": true,
-        "approvalExpiresAfterSeconds": 3600,
+        "approvalExpiresAfterSeconds": 900,
         "timeoutSeconds": 3600,
         "subStages": {
           "deploy": {
