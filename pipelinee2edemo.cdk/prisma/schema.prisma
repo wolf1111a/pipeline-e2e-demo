@@ -4,6 +4,7 @@ datasource db {
 }
 
 model Note {
-  id   Int    @id @default(autoincrement())
-  text String
+  id     Int     @id @default(autoincrement())
+  text   String
+  pinned Boolean @default(false)
 }
