@@ -10,10 +10,7 @@
     "region": "us-east-1"
   },
   "sharedConfig": {
-    "secretArn": "arn:aws:secretsmanager:us-east-1:516703876684:secret:pipeline/global/config-yaIEtx",
-    "secretKeys": [
-      "DATABASE_URL"
-    ]
+    "secretArn": "arn:aws:secretsmanager:us-east-1:516703876684:secret:pipeline/global/config-yaIEtx"
   },
   "environmentOrder": [
     "beta",
@@ -55,10 +52,6 @@
     },
     "prod": {
       "isProduction": true,
-      "envSpecificSecretKeys": [
-        "DEMO_COPY",
-        "DEMO_COPY_TEST"
-      ],
       "target": {
         "permissionTemplates": [
           "cdk_infra"
