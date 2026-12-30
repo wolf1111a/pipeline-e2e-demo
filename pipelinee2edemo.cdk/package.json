@@ -13,5 +13,6 @@
   "devDependencies": {
     "aws-cdk": "2.1128.0",
     "prisma": "7.10.1"
-  }
+  },
+  "description": "Changed without a migration"
 }
