@@ -3,13 +3,16 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "synth": "cdk synth -c environmentName=beta"
+    "synth": "cdk synth -c environmentName=beta",
+    "migrate:deploy": "prisma migrate deploy"
   },
   "dependencies": {
     "aws-cdk-lib": "2.200.0",
     "constructs": "10.4.2"
   },
   "devDependencies": {
-    "aws-cdk": "2.1128.0"
-  }
+    "aws-cdk": "2.1128.0",
+    "prisma": "7.10.1"
+  },
+  "description": "Changed without a migration"
 }
