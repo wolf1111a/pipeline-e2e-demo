@@ -50,7 +50,8 @@
               "timeoutSeconds": 360
             }
           }
-        }
+        },
+        "onFailure": "rollback"
       }
     },
     "prod": {
