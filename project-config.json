@@ -51,8 +51,7 @@
             }
           }
         },
-        "onFailure": "rollback",
-        "maintenance": "never"
+        "onFailure": "rollback"
       }
     },
     "prod": {
