@@ -1,3 +1,4 @@
+// Release test of the platform, 2026-12-31: every step has work to do.
 "use strict";
 
 const { setTimeout: wait } = require("node:timers/promises");
