@@ -11,7 +11,7 @@
       "artifactPath": "lambda.zip"
     },
     "verify": {
-      "command": "test \"$(date +%s)\" -lt 1798688040"
+      "command": "test -s lambda.zip && unzip -tq lambda.zip"
     }
   },
   "test": {
