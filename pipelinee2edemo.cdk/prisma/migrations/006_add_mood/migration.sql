@@ -1,0 +1,5 @@
+BEGIN;
+
+ALTER TABLE "Note" ADD COLUMN "mood" TEXT;
+
+COMMIT;
