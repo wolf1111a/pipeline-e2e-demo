@@ -22,7 +22,7 @@
       }
     },
     "seed": {
-      "command": "test -s cdk.json"
+      "command": "echo \"Seed failed\" >&2; false"
     },
     "verify": {
       "command": "test -s cdk.json"
