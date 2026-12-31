@@ -11,7 +11,7 @@
       "artifactPath": "lambda.zip"
     },
     "verify": {
-      "command": "test \"$(date +%s)\" -lt 1798688520"
+      "command": "echo \"Release 7 is not healthy\" >&2; false"
     }
   },
   "test": {
