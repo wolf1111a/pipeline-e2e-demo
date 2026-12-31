@@ -1,6 +1,6 @@
 "use strict";
 
 exports.handler = async () => ({
-  body: JSON.stringify({ release: 8, status: "ok" }),
+  body: JSON.stringify({ status: "ok" }),
   statusCode: 200,
 });

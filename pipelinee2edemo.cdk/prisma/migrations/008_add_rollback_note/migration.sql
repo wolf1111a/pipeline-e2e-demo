@@ -1,5 +1,0 @@
-BEGIN;
-
-ALTER TABLE "Note" ADD COLUMN "rollbackNote" TEXT;
-
-COMMIT;

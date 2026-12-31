@@ -1,5 +1,0 @@
-BEGIN;
-
-ALTER TABLE "Note" ADD COLUMN "place" TEXT;
-
-COMMIT;
