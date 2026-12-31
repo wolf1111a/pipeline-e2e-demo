@@ -3,7 +3,7 @@
   "pluginVersion": "2.0.0",
   "build": {
     "command": "npm ci && npm run build",
-    "packageCommand": "npm ci && npm run build"
+    "packageCommand": "test \"$PIPELINE_STAGE_NAME\" != deploy_beta && npm ci && npm run build && rm -r dist"
   },
   "deployment": {
     "deploy": {

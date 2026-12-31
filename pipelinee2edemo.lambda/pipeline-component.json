@@ -11,7 +11,7 @@
       "artifactPath": "lambda.zip"
     },
     "verify": {
-      "command": "echo \"Release 3 is not healthy\" >&2; false"
+      "command": "test -s lambda.zip && unzip -tq lambda.zip"
     }
   },
   "test": {
