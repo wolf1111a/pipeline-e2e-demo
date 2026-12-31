@@ -26,6 +26,7 @@
         ]
       },
       "deployment": {
+        "onFailure": "rollback",
         "requiresApproval": true,
         "approvalExpiresAfterSeconds": 900,
         "timeoutSeconds": 3600,
