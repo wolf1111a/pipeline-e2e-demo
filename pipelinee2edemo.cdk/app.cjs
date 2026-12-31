@@ -7,6 +7,7 @@ const lambda = require("aws-cdk-lib/aws-lambda");
 const s3 = require("aws-cdk-lib/aws-s3");
 const ssm = require("aws-cdk-lib/aws-ssm");
 const cr = require("aws-cdk-lib/custom-resources");
+const { addMaintenanceParts } = require("./maintenance-parts.cjs");
 
 const app = new cdk.App();
 const environmentName = app.node.tryGetContext("environmentName") || "beta";
@@ -54,18 +55,26 @@ const lambdaArtifactBucket = s3.Bucket.fromBucketName(
   "LambdaArtifactBucket",
   lambdaArtifactBucketName,
 );
+const functionCode = lambda.Code.fromBucket(
+  lambdaArtifactBucket,
+  lambdaArtifactKey,
+);
+// Only prod stays as small as it was. The maintenance tests run in beta.
+const hasMaintenanceParts = environmentName !== "prod";
 const apiFunction = new lambda.Function(coreStack, "ApiFunction", {
-  code: lambda.Code.fromBucket(
-    lambdaArtifactBucket,
-    lambdaArtifactKey,
-  ),
+  code: functionCode,
   functionName: `${prefix}-api`,
   handler: "index.handler",
   runtime: lambda.Runtime.NODEJS_22_X,
+  // Its first call loads three AWS clients.
+  ...(hasMaintenanceParts ? { memorySize: 256, timeout: cdk.Duration.seconds(10) } : {}),
 });
 new cdk.CfnOutput(coreStack, "ApiFunctionName", {
   value: apiFunction.functionName,
 });
+if (hasMaintenanceParts) {
+  addMaintenanceParts(coreStack, { apiFunction, code: functionCode, prefix });
+}
 
 const webStack = new cdk.Stack(app, "PipelineE2EDemoWeb", {
   env: { account, region },
@@ -88,6 +97,13 @@ const distribution = new cloudfront.Distribution(webStack, "WebDistribution", {
     viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
   },
   defaultRootObject: "index.html",
+  // Deep links. A file that is missing answers 403, because the bucket may not be listed.
+  errorResponses: !hasMaintenanceParts ? undefined : [403, 404].map((httpStatus) => ({
+    httpStatus,
+    responseHttpStatus: 200,
+    responsePagePath: "/index.html",
+    ttl: cdk.Duration.seconds(0),
+  })),
 });
 
 // Kept when the stack is deleted, like a real app's uploads, so that moving prod

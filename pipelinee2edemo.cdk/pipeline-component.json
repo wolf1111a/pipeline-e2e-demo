@@ -2,7 +2,7 @@
   "schemaVersion": "2026-standalone-stage-v2",
   "pluginVersion": "2.0.0",
   "build": {
-    "command": "node e2e-build.cjs && npm ci && npm run synth",
+    "command": "node e2e-build.cjs && npm ci && npm test && npm run synth",
     "packageCommand": "node e2e-package.cjs && npm ci"
   },
   "deployment": {

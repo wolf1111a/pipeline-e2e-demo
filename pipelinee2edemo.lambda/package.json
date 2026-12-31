@@ -4,6 +4,6 @@
   "private": true,
   "scripts": {
     "build": "rm -f lambda.zip && zip -q lambda.zip index.js",
-    "test": "node test.cjs"
+    "test": "node test.cjs && node --test handlers.test.cjs"
   }
 }
