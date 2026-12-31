@@ -55,6 +55,7 @@ function addMaintenanceParts(stack, { apiFunction, code, prefix }) {
   // The API and the schedule start it, and neither waits for it.
   const helper = addFunction("HelperFunction", "helper", {
     handler: "index.helper",
+    memorySize: 128,
     timeout: cdk.Duration.seconds(30),
   });
   // The function with its own limit.
@@ -79,15 +80,18 @@ function addMaintenanceParts(stack, { apiFunction, code, prefix }) {
     createDefaultStage: false,
   });
   const integration = new HttpLambdaIntegration("ApiIntegration", apiFunction);
-  for (const [method, path] of [["GET", "/"], ["GET", "/writes/{id}"], ["POST", "/writes"], ["POST", "/work"], ["POST", "/messages"]]) {
-    api.addRoutes({ integration, methods: [method], path });
-  }
+  const routes = [["GET", "/"], ["GET", "/writes/{id}"], ["POST", "/writes"], ["POST", "/work"], ["POST", "/messages"]]
+    .flatMap(([method, path]) => api.addRoutes({ integration, methods: [method], path }));
   const stage = new apigateway.HttpStage(stack, "HttpStage", {
     autoDeploy: true,
     httpApi: api,
     stageName: "$default",
     throttle: { burstLimit: 5, rateLimit: 5 },
   });
+  // Each of these runs the helper for several seconds, which costs far more than any other call.
+  stage.node.defaultChild.routeSettings = { "POST /work": { ThrottlingBurstLimit: 1, ThrottlingRateLimit: 1 } };
+  // AWS accepts a limit only for a route that exists.
+  stage.node.addDependency(...routes);
 
   new scheduler.Schedule(stack, "Schedule", {
     enabled: false,

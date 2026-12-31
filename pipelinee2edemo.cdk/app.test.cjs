@@ -23,11 +23,12 @@ function synthesize(environmentName) {
       PIPELINE_PROJECT_KEY: "pipeline-e2e-demo",
     },
   });
-  const resources = (name) => Object.values(
+  const resources = (name) => Object.entries(
     JSON.parse(readFileSync(path.join(directory, `${name}.template.json`), "utf8")).Resources,
-  );
+  ).map(([id, resource]) => ({ ...resource, id }));
   const all = [...resources("PipelineE2EDemoCore"), ...resources("PipelineE2EDemoWeb")];
-  return (type) => all.filter((resource) => resource.Type === type).map((resource) => resource.Properties);
+  const propertiesOf = (type) => all.filter((resource) => resource.Type === type).map((resource) => resource.Properties);
+  return Object.assign(propertiesOf, { resources: all });
 }
 
 const beta = synthesize("beta");
@@ -43,9 +44,19 @@ test("nothing in beta works by itself", () => {
 test("the open address accepts only a few requests", () => {
   const [stage] = beta("AWS::ApiGatewayV2::Stage");
   assert.deepEqual(stage.DefaultRouteSettings, { ThrottlingBurstLimit: 5, ThrottlingRateLimit: 5 });
+  assert.deepEqual(stage.RouteSettings, { "POST /work": { ThrottlingBurstLimit: 1, ThrottlingRateLimit: 1 } });
+  const helper = beta("AWS::Lambda::Function").find((fn) => fn.FunctionName === "pipeline-e2e-demo-beta-helper");
+  assert.equal(helper.MemorySize, 128);
   const [table] = beta("AWS::DynamoDB::Table");
   assert.deepEqual(table.OnDemandThroughput, { MaxReadRequestUnits: 10, MaxWriteRequestUnits: 10 });
   assert.equal(table.TimeToLiveSpecification.AttributeName, "expiresAt");
+});
+
+test("AWS makes the routes before the limit for one of them", () => {
+  const [stage] = beta.resources.filter((resource) => resource.Type === "AWS::ApiGatewayV2::Stage");
+  const routes = beta.resources.filter((resource) => resource.Type === "AWS::ApiGatewayV2::Route");
+  const work = routes.find((route) => route.Properties.RouteKey === "POST /work");
+  assert.ok(stage.DependsOn.includes(work.id));
 });
 
 test("only the worker has a limit of its own", () => {
