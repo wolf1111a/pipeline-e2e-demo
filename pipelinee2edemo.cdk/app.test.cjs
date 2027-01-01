@@ -8,14 +8,14 @@ const { after, test } = require("node:test");
 const directories = [];
 after(() => directories.forEach((directory) => rmSync(directory, { force: true, recursive: true })));
 
-function synthesize(environmentName) {
+function synthesize(environmentName, context = { projectStorageBucket: "new-bucket" }) {
   const directory = mkdtempSync(path.join(tmpdir(), "demo-cdk-"));
   directories.push(directory);
   execFileSync(process.execPath, ["app.cjs"], {
     cwd: __dirname,
     env: {
       ...process.env,
-      CDK_CONTEXT_JSON: JSON.stringify({ ...require("./cdk.json").context, environmentName }),
+      CDK_CONTEXT_JSON: JSON.stringify({ ...require("./cdk.json").context, environmentName, ...context }),
       CDK_DEFAULT_ACCOUNT: "111122223333",
       CDK_DEFAULT_REGION: "us-east-1",
       CDK_OUTDIR: directory,
@@ -85,6 +85,37 @@ test("a deep link shows the start page", () => {
     website.DistributionConfig.CustomErrorResponses.map((answer) => [answer.ErrorCode, answer.ResponseCode, answer.ResponsePagePath]),
     [[403, 200, "/index.html"], [404, 200, "/index.html"]],
   );
+});
+
+const withPhase = (uploadsPhase) => synthesize("beta", { projectStorageBucket: "new-bucket", uploadsPhase });
+const apiVariables = (app) => app("AWS::Lambda::Function")
+  .find((fn) => fn.FunctionName === "pipeline-e2e-demo-beta-api").Environment.Variables;
+
+test("each release of the file move uses the right places", () => {
+  for (const [phase, writeTo, buckets] of [[1, "old", 1], [2, "new", 1], [3, undefined, 0]]) {
+    const app = withPhase(phase);
+    const variables = apiVariables(app);
+    assert.equal(variables.PROJECT_STORAGE_BUCKET, "new-bucket");
+    assert.equal(variables.UPLOADS_WRITE_TO, writeTo);
+    assert.equal(Boolean(variables.OLD_UPLOADS_BUCKET), phase !== 3);
+    const old = app.resources.filter((resource) => resource.Properties?.BucketName === "pipeline-e2e-demo-beta-uploads-111122223333");
+    assert.equal(old.length, buckets);
+    for (const bucket of old) assert.equal(bucket.DeletionPolicy, "Retain");
+  }
+});
+
+test("the app can reach only its files in the new bucket, and never list them", () => {
+  const statements = withPhase(2)("AWS::IAM::Policy").flatMap((policy) => policy.PolicyDocument.Statement)
+    .filter((statement) => [statement.Action].flat().some((action) => action.startsWith("s3:")));
+  const atNew = statements.filter((statement) => JSON.stringify(statement.Resource).includes("new-bucket"));
+  assert.equal(atNew.length, 1);
+  assert.match(JSON.stringify(atNew[0].Resource), /new-bucket\/files\/uploads\/\*/);
+  assert.ok(!statements.some((statement) => JSON.stringify(statement.Action).match(/List|s3:\*/)
+    && JSON.stringify(statement.Resource).match(/new-bucket|Uploads/)));
+});
+
+test("beta stops without the new bucket's name", () => {
+  assert.throws(() => synthesize("beta", {}));
 });
 
 test("prod gets none of it", () => {

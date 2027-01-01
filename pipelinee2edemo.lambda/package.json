@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build": "rm -f lambda.zip && zip -q lambda.zip index.js",
-    "test": "node test.cjs && node --test handlers.test.cjs"
+    "build": "rm -f lambda.zip && zip -q lambda.zip index.js files.js",
+    "test": "node test.cjs && node --test handlers.test.cjs files.test.cjs"
   }
 }

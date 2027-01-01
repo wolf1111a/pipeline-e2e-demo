@@ -2,6 +2,7 @@
 "use strict";
 
 const { setTimeout: wait } = require("node:timers/promises");
+const { awsFiles } = require("./files.js");
 
 const oneDaySeconds = 86_400;
 const helperSeconds = 5;
@@ -17,6 +18,7 @@ function awsTools() {
   const queue = new SQSClient({});
   const { HELPER_FUNCTION_NAME, QUEUE_URL, TABLE_NAME } = process.env;
   return {
+    files: awsFiles(),
     find: async (id) => (await database.send(new GetItemCommand({
       ConsistentRead: true, Key: { id: { S: id } }, TableName: TABLE_NAME,
     }))).Item,
@@ -69,6 +71,18 @@ function createHandlers(getTools = defaultTools) {
             ? answer(200, { attempt: Number(item.attempt.N), id, kind: item.kind.S, savedAt: item.savedAt.S })
             : answer(404, { error: "Not saved." });
         }
+        // The server makes the text, so the open address cannot be used to store anything else.
+        case "POST /files": {
+          const text = new Date().toISOString();
+          return answer(201, { id, place: await tools.files.write(id, text), text });
+        }
+        case "GET /files/{id}": {
+          const file = await tools.files.read(id);
+          return file ? answer(200, { id, ...file }) : answer(404, { error: "Not saved." });
+        }
+        case "DELETE /files/{id}":
+          await tools.files.remove(id);
+          return answer(200, { id });
         case "POST /writes":
           await tools.save({ attempt: 1, id, kind: "write" });
           return answer(201, { id });

@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "synth": "cdk synth -c environmentName=beta",
+    "synth": "cdk synth -c environmentName=beta -c projectStorageBucket=only-for-the-check",
     "test": "node --test app.test.cjs",
     "migrate:deploy": "prisma migrate deploy"
   },

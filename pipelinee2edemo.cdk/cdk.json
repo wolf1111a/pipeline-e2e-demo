@@ -6,6 +6,7 @@
     "@aws-cdk/core:target-partitions": [
       "aws"
     ],
-    "@aws-cdk/customresources:installLatestAwsSdkDefault": false
+    "@aws-cdk/customresources:installLatestAwsSdkDefault": false,
+    "uploadsPhase": 1
   }
 }

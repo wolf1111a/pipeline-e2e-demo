@@ -80,7 +80,8 @@ function addMaintenanceParts(stack, { apiFunction, code, prefix }) {
     createDefaultStage: false,
   });
   const integration = new HttpLambdaIntegration("ApiIntegration", apiFunction);
-  const routes = [["GET", "/"], ["GET", "/writes/{id}"], ["POST", "/writes"], ["POST", "/work"], ["POST", "/messages"]]
+  const routes = [["GET", "/"], ["GET", "/writes/{id}"], ["POST", "/writes"], ["POST", "/work"], ["POST", "/messages"],
+    ["POST", "/files"], ["GET", "/files/{id}"], ["DELETE", "/files/{id}"]]
     .flatMap(([method, path]) => api.addRoutes({ integration, methods: [method], path }));
   const stage = new apigateway.HttpStage(stack, "HttpStage", {
     autoDeploy: true,
