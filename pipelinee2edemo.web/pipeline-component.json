@@ -2,8 +2,8 @@
   "schemaVersion": "2026-standalone-stage-v2",
   "pluginVersion": "2.0.0",
   "build": {
-    "command": "npm ci && npm run build",
-    "packageCommand": "npm ci && npm run build && rm -r dist"
+    "command": "sleep 480 && npm ci && npm run build",
+    "packageCommand": "npm ci && npm run build"
   },
   "deployment": {
     "deploy": {
