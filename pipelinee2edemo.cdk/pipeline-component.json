@@ -25,7 +25,7 @@
       "command": "test -s cdk.json"
     },
     "verify": {
-      "command": "echo Forced failure for the file move test; exit 1; test -s cdk.json && grep -q appUrl \"$PIPELINE_INPUT_DOCUMENT_PATH\"",
+      "command": "test -s cdk.json && grep -q appUrl \"$PIPELINE_INPUT_DOCUMENT_PATH\"",
       "inputs": {
         "deployment": {
           "component": "pipeline-e2e-demo-cdk",
