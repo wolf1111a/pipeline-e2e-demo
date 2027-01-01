@@ -35,7 +35,7 @@ const beta = synthesize("beta");
 const prod = synthesize("prod");
 
 test("nothing in beta works by itself", () => {
-  assert.deepEqual(beta("AWS::Scheduler::Schedule").map((schedule) => schedule.State), ["ENABLED"]);
+  assert.deepEqual(beta("AWS::Scheduler::Schedule").map((schedule) => schedule.State), ["DISABLED"]);
   assert.deepEqual(beta("AWS::Lambda::EventSourceMapping").map((trigger) => trigger.Enabled), [false]);
   assert.equal(beta("AWS::Events::Rule").length, 0);
   assert.equal(beta("AWS::SNS::Subscription").length, 0);

@@ -94,7 +94,7 @@ function addMaintenanceParts(stack, { apiFunction, code, prefix }) {
   stage.node.addDependency(...routes);
 
   new scheduler.Schedule(stack, "Schedule", {
-    enabled: true,
+    enabled: false,
     schedule: scheduler.ScheduleExpression.rate(cdk.Duration.minutes(5)),
     scheduleName: `${prefix}-helper`,
     target: new LambdaInvoke(helper, {
