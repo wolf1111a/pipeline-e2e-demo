@@ -7,6 +7,6 @@
       "aws"
     ],
     "@aws-cdk/customresources:installLatestAwsSdkDefault": false,
-    "uploadsPhase": 1
+    "uploadsPhase": 2
   }
 }
