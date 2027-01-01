@@ -38,6 +38,8 @@ const lambdaArtifactKey =
   app.node.tryGetContext("lambdaArtifactKey") ||
   `${commitId}/lambda.zip`;
 
+const projectStorageBucket = app.node.tryGetContext("projectStorageBucket");
+
 const coreStack = new cdk.Stack(app, "PipelineE2EDemoCore", {
   env: { account, region },
   stackName: `${stackPrefix}-core`,
@@ -66,6 +68,8 @@ const apiFunction = new lambda.Function(coreStack, "ApiFunction", {
   functionName: `${prefix}-api`,
   handler: "index.handler",
   runtime: lambda.Runtime.NODEJS_22_X,
+  // Given by the pipeline in Deploy. The check in Build has no bucket yet.
+  ...(projectStorageBucket ? { environment: { PROJECT_STORAGE_BUCKET: projectStorageBucket } } : {}),
   // Its first call loads three AWS clients.
   ...(hasMaintenanceParts ? { memorySize: 256, timeout: cdk.Duration.seconds(10) } : {}),
 });

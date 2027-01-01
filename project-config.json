@@ -19,6 +19,11 @@
   "environments": {
     "beta": {
       "isProduction": false,
+      "storage": {
+        "expireAfterDays": {
+          "files/temporary": 1
+        }
+      },
       "target": {
         "permissionTemplates": [
           "cdk_infra"
