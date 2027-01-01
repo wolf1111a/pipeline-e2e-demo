@@ -22,7 +22,7 @@
       }
     },
     "seed": {
-      "command": "test -s cdk.json && false"
+      "command": "test -s cdk.json"
     },
     "verify": {
       "command": "test -s cdk.json && grep -q appUrl \"$PIPELINE_INPUT_DOCUMENT_PATH\"",
