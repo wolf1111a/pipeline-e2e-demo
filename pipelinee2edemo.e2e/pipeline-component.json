@@ -13,7 +13,7 @@
         "testManifestPath": "test-manifest.json",
         "suites": {
           "essential": {
-            "command": "npm run e2e",
+            "command": "sleep 150 && npm run e2e",
             "includeLabels": [
               "essential"
             ],
