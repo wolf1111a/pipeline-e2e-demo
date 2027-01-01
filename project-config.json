@@ -44,12 +44,6 @@
           },
           "gates": {
             "e2e": {
-              "mode": "observe_only",
-              "overridePolicy": "project_admin",
-              "suite": "essential",
-              "timeoutSeconds": 360
-            },
-            "later": {
               "mode": "blocking",
               "overridePolicy": "project_admin",
               "suite": "essential",
